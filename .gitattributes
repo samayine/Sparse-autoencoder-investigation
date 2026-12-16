@@ -1,0 +1,8 @@
+# Preserve measured data and frozen inputs across Git line-ending settings.
+*.csv -text whitespace=cr-at-eol
+/frozen.json -text
+/paraphrases.json -text
+*.sha256 text eol=lf
+*.sh text eol=lf
+*.pdf binary
+*.png binary
