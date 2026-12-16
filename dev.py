@@ -1,8 +1,8 @@
-"""Only development materials are used to choose each latent and dose."""
+"""Matched prompt pairs for latent selection and steering strength estimation."""
 
 
 def negation():
-    # N labels refer to whether the queried predicate is negated.
+    # The positive prompt negates the queried predicate, even in two-clause pairs.
     for noun, first, other in [
         ("door", "open", "closed"),
         ("light", "on", "off"),

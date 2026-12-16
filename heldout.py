@@ -1,4 +1,4 @@
-"""Held-out material. Both options use identical unrelated prompts."""
+"""Held-out prompt pairs and shared controls for measuring side effects."""
 
 from dev import pairs
 
@@ -18,7 +18,7 @@ def neg_test():
             other,
             first,
         )
-    # New construction: subordinate clause first, score the main clause.
+    # Both prompts contain one negation. Only its scope changes.
     for a, b, first, other in [
         ("lamp", "fan", "on", "off"),
         ("barn", "shed", "locked", "unlocked"),

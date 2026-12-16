@@ -21,10 +21,10 @@ __pycache__/
 /wandb/
 *.log
 
-# Local notes and training materials
+# Local notes and reference PDFs
 /LOCAL_AUDIT.md
-/Interns Research Assignment — Feature Investigation and Evaluation.pdf
-/Mechanistic Interpretability with Sparse Autoencoders.pdf
+/*.pdf
+!/SAE-Investigation.pdf
 
 # Credentials, editor settings and OS files
 .env

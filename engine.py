@@ -90,4 +90,7 @@ if __name__ == "__main__":
         x = m.to_tokens("The light is not off. It is")
         h = m(x, stop_at_layer=8)
         z = a.encode(h[0, -1:])
-        print(x, h.shape, z.shape, (z > 0).sum(), z.max(), a.W_dec.norm(dim=1).mean())
+        print(f"Token IDs = {x[0].tolist()}")
+        print(f"Residual shape = {tuple(h.shape)}, SAE output shape = {tuple(z.shape)}")
+        print(f"Active latents = {(z > 0).sum().item()}, peak activation = {z.max().item():.4f}")
+        print(f"Mean decoder norm = {a.W_dec.norm(dim=1).mean().item():.4f}")

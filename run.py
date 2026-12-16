@@ -1,4 +1,4 @@
-"""Reproduce both experiments using only the saved pre-test choices."""
+"""Evaluate the two SAE latents using the frozen experimental configuration."""
 
 import time
 
@@ -118,7 +118,7 @@ def main():
     cf, digest = frozen()
     model, sae = load()
     assert torch.get_num_threads() == cf["threads"]
-    # Recheck the discovery procedure separately, never replace frozen parameters.
+    # Validate the development search independently of the frozen test settings.
     found = discover(model, sae, dest)
     for feat, p in found.items():
         q = cf["settings"][feat]
@@ -173,7 +173,10 @@ def main():
         },
     )
     (dest / "runtime.json").write_text(json.dumps(stats, indent=2))
-    print(stats)
+    print(
+        f"Recorded {n} rows in {stats['total_run_s']:.1f} s "
+        f"with peak memory of {stats['peak_RSS_MiB']:.0f} MiB."
+    )
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Use tokenization only on held-out text. No held-out forward pass here."""
+"""Record prompts, token IDs and intervention settings before model evaluation."""
 
 from engine import HOOK, RELEASE, ROOT, MANIFEST, GPT2TokenizerFast, MODELS
 from select_features import prepare

@@ -1,3 +1,5 @@
+"""Rank candidate SAE latents using paired development prompts."""
+
 import csv
 import json
 import numpy as np
@@ -91,22 +93,7 @@ def discover(m, sae, folder):
                     r["latent"],
                 )
             )
-            print(
-                feat,
-                rule,
-                len(candidates),
-                [
-                    (
-                        r["latent"],
-                        r["net"],
-                        r["pos_active"],
-                        r["neg_active"],
-                        round(r["gap"], 3),
-                    )
-                    for r in candidates[:6]
-                ],
-                flush=True,
-            )
+            print(f"{feat} ({rule}) — {len(candidates)} candidates", flush=True)
             for r in candidates:
                 if (
                     feat not in chosen
@@ -114,10 +101,14 @@ def discover(m, sae, folder):
                     and r["latent"] not in [c["latent"] for c in chosen.values()]
                 ):
                     chosen[feat] = {t: r[t] for t in ("rule", "latent", "s")}
-                    print("selected", r, flush=True)
+                    print(
+                        f"Selected latent {r['latent']} for {feat} "
+                        f"({r['net']} net wins, s = {r['s']:.6f})",
+                        flush=True,
+                    )
             entries.extend(candidates)
     dump(folder / "candidates.csv", entries)
-    assert len(chosen) == 2, "No qualified candidates. Stay in development."
+    assert len(chosen) == 2, "Each feature requires a distinct qualifying latent."
     (folder / "selection.json").write_text(json.dumps(chosen, indent=2))
     return chosen
 

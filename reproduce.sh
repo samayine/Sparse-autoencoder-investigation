@@ -12,4 +12,4 @@ fi
 dest="replication-$(date -u +%Y%m%d-%H%M%S)"
 "$SAE_PYTHON" run.py --out "$dest"
 "$SAE_PYTHON" analyze.py --out "$dest"
-echo "Verified output in $dest/"
+echo "Experiment and analysis complete. Results saved in $dest/"
