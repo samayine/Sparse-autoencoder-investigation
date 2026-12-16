@@ -1,0 +1,39 @@
+# Python environments and tooling
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+.coverage
+
+# Checkpoints and local experiment outputs
+/models/
+*.safetensors
+*.pt
+*.pth
+*.part
+/replication/
+/replication-*/
+/local-versions.txt
+/wandb/
+*.log
+
+# Local notes and training materials
+/LOCAL_AUDIT.md
+/Interns Research Assignment — Feature Investigation and Evaluation.pdf
+/Mechanistic Interpretability with Sparse Autoencoders.pdf
+
+# Credentials, editor settings and OS files
+.env
+.env.*
+!.env.example
+.aws/
+.codex/
+.agents/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
