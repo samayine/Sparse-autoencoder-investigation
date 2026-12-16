@@ -10,6 +10,7 @@ from pathlib import Path
 from dev import dev
 from heldout import heldout
 from paraphrases import read_plan
+from wording import wording_plan
 
 ROOT = Path(__file__).resolve().parent
 REF = ROOT / "results"
@@ -114,7 +115,12 @@ def check_reference(primary_only=False):
     manifests = [(REF, PRIMARY)]
     plan_sha = None
     if not primary_only:
-        _, plan_sha = read_plan(config, sha)
+        plan, plan_sha = read_plan(config, sha)
+        source = wording_plan(sha)
+        prompts = source.pop("prompts")
+        require(source.items() <= plan.items(), "Wording study design differs from the freeze")
+        for prompt, saved in zip(prompts, plan["prompts"], strict=True):
+            require(prompt.items() <= saved.items(), f"Wording source differs at {prompt['pair_id']}")
         manifests.append((REF / "paraphrases", ("combined.csv", "summary.csv")))
     for directory, files in manifests:
         checks = {}
@@ -140,6 +146,21 @@ def check_runtime(folder, config, sha, plan_sha=None):
 
 def verify(folder, strict=False, primary_only=False):
     config, sha, plan_sha = check_reference(primary_only)
+    source = folder / "source"
+    rebuilt = {}
+    if source.is_dir():
+        plans = ("frozen",) if primary_only else ("frozen", "paraphrases")
+        for name in plans:
+            for ext in ("json", "sha256"):
+                path = f"{name}.{ext}"
+                require(digest(source / path) == digest(ROOT / path),
+                        f"Rebuilt {path} differs. Use the default reproduction command "
+                        "to evaluate the published settings on a different CPU.")
+            rebuilt[name] = digest(source / f"{name}.json")
+        for name in ("selection.json", "candidates.csv"):
+            require(digest(source / name) == digest(folder / name),
+                    f"Development search changed after freezing: {name}")
+        print("Rebuilt plans match the published settings and development selection is stable.")
     runtime = check_runtime(folder, config, sha)
     selection = json.loads((folder / "selection.json").read_text())
     require(selection.keys() == config["settings"].keys(), "Feature set differs")
@@ -170,6 +191,12 @@ def verify(folder, strict=False, primary_only=False):
     result = "Exact CSV match" if exact else "Numerical match within documented limits"
     print(f"{result} ({len(files)} files)")
     report = dict(config_sha256=sha, result=result, files=comparison, runtime=runtime)
+    if rebuilt:
+        report["rebuilt_plans"] = rebuilt
+    report["identical_figures"] = {
+        name: (folder / name).is_file() and digest(folder / name) == digest(REF / name)
+        for name in ("negation.png", "uncertainty.png")
+    }
     if plan_sha:
         report["paraphrase_runtime"] = json.loads((folder / "paraphrases/runtime.json").read_text())
     return report

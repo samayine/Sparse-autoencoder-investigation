@@ -4,6 +4,7 @@ from engine import HOOK, RELEASE, ROOT, MANIFEST, GPT2TokenizerFast, MODELS
 from select_features import prepare
 from dev import dev
 from heldout import heldout
+from wording import wording_plan
 from hashlib import sha256
 import json
 
@@ -23,6 +24,16 @@ class Tokenizer:
         ids = self.tokenizer.encode(text, add_special_tokens=False)
         assert len(ids) == 1, (text, ids)
         return ids[0]
+
+
+def save_plan(name, raw):
+    digest = sha256(raw).hexdigest()
+    with (ROOT / f"{name}.json").open("xb") as f:
+        f.write(raw)
+    with (ROOT / f"{name}.sha256").open("x") as f:
+        f.write(f"{digest}  {name}.json\n")
+    print(f"{name}.json  {digest}")
+    return digest
 
 
 def freeze():
@@ -64,13 +75,11 @@ def freeze():
         prepare(r, m, s["rule"])
         assert r["position"] == r["length"] - 1
         config["prompts"].append(r)
-    raw = json.dumps(config, indent=2).encode()
-    path = ROOT / "frozen.json"
-    with path.open("xb") as f:
-        f.write(raw)
-    digest = sha256(raw).hexdigest()
-    (ROOT / "frozen.sha256").write_text(digest + "  frozen.json\n")
-    print(digest, len(rows), max(r["length"] for r in rows))
+    digest = save_plan("frozen", json.dumps(config, indent=2).encode())
+    plan = wording_plan(digest)
+    for row in plan["prompts"]:
+        prepare(row, m, settings[row["feature"]]["rule"])
+    save_plan("paraphrases", (json.dumps(plan, indent=2) + "\n").encode())
 
 
 if __name__ == "__main__":

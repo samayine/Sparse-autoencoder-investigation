@@ -5,7 +5,7 @@ import shutil
 
 import pytest
 
-from verify_run import REF, verify
+from verify_run import REF, ROOT, verify
 
 
 @pytest.fixture
@@ -25,11 +25,33 @@ def change(folder, filename, column, value, index=0):
 
 
 def test_exact_match(replica):
-    assert verify(replica, strict=True)["result"] == "Exact CSV match"
+    report = verify(replica, strict=True)
+    assert report["result"] == "Exact CSV match"
+    assert all(report["identical_figures"].values())
+    assert "rebuilt_plans" not in report
+
+
+def test_rebuilt_inputs_match_evaluation(replica):
+    source = replica / "source"
+    source.mkdir()
+    for filename in ("frozen.json", "frozen.sha256", "paraphrases.json", "paraphrases.sha256",
+                     "selection.json", "candidates.csv"):
+        shutil.copyfile(ROOT / filename, source / filename)
+    report = verify(replica, strict=True)
+    assert report["rebuilt_plans"]["frozen"] == report["config_sha256"]
+    assert report["rebuilt_plans"]["paraphrases"] == report["paraphrase_runtime"]["plan_sha256"]
+    (source / "selection.json").write_text("{}")
+    with pytest.raises(ValueError, match="Development search changed"):
+        verify(replica)
+    (source / "frozen.json").write_text("{}")
+    with pytest.raises(ValueError, match="Rebuilt frozen.json differs"):
+        verify(replica)
 
 
 def test_small_difference_requires_numerical_mode(replica):
-    change(replica, "combined.csv", "target_logit", "-96.07790")
+    with (replica / "combined.csv").open(newline="") as f:
+        value = float(next(csv.DictReader(f))["target_logit"])
+    change(replica, "combined.csv", "target_logit", str(value + 1e-5))
     assert verify(replica)["result"].startswith("Numerical match")
     with pytest.raises(ValueError, match="byte-identical"):
         verify(replica, strict=True)
