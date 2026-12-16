@@ -10,7 +10,7 @@ GPT-2 preferred “closed” over “open” by 0.761 logits. Removing the contr
 
 I tested two SAE features in GPT-2 Small, one for negation and one for expressed uncertainty. For each, I measured when it activated and how editing it changed the next-token prediction.
 
-## Findings
+## Original held-out results
 
 Each feature was tested on 10 held-out pairs. Positive prompts express negation or uncertainty. Negative prompts express affirmation or certainty. The activation difference is the paired mean of positive minus negative coefficients.
 
@@ -19,15 +19,32 @@ Each feature was tested on 10 held-out pairs. Positive prompts express negation 
 | Negation candidate 18668 | 4/10 | 0/10 | +0.624 [0.160, 1.186] |
 | Uncertainty candidate 85 | 9/10 | 9/10 | −0.185 [−0.591, 0.159] |
 
-**Negation.** Latent 18668 responded to some negated claims. On negated prompts, removing it changed the score by −0.016 logits on average after subtracting the effect of matched random edits. The 95% interval [−0.053, 0.010] includes zero.
+**Negation.** GPT-2 preferred the intended continuation for all 10 contraction prompts. When “not” moved between clauses in the “while” pairs, GPT-2 chose the intended opposite for only one of five negated prompts. Latent 18668 responded to some denials even when the model preferred the wrong word. On negated prompts, removing it changed the score by −0.016 logits on average after subtracting the effect of matched random edits. The 95% interval [−0.053, 0.010] includes zero.
 
 ![Activation of latent 18668 across held-out pairs and estimated effects of ablation and steering](results/negation.png)
 
-**Uncertainty.** GPT-2 preferred “possible” over “certain” on all 20 prompts, including every definite statement. Removing latent 85 weakened that preference in both groups. The evidence supports a contribution to this word choice, but the feature did not reliably distinguish uncertain claims from definite ones.
+**Uncertainty.** GPT-2 preferred “possible” over “certain” on all 20 prompts, including every definite statement. Removing latent 85 weakened that preference by 0.085 logits on uncertain prompts and 0.105 on definite prompts after adjusting for random edits. The evidence supports a contribution to this word choice, but the feature did not reliably distinguish uncertain claims from definite ones.
 
 ![Activation of latent 85 across held-out pairs and estimated effects of ablation and steering](results/uncertainty.png)
 
 Each prompt family contains only five pairs. The intervals are exploratory, and screening many latents can exaggerate differences on development data. The uncertainty prompts test how uncertainty is expressed in text. They do not measure model calibration.
+
+## Does the wording matter?
+
+The original prompts varied in both wording and subject. After reviewing those results, I fixed a separate [follow-up plan](paraphrases.json) with 10 new topics per feature. Each topic has two ways of expressing the same intended distinction and a shared control. The subject, predicate, scoring tokens and final prompt token stay fixed.
+
+For example, “The window is not open. It is” and “The window isn't open. It is” both deny that the window is open. Latent 18668 activated at 0.442 and 1.643 respectively. Its activation on “The window is open. It is” was zero.
+
+| Latent | First wording | Second wording | Shared control | Mean change, second minus first [95% interval] |
+| --- | --- | --- | --- | ---: |
+| 18668 | is not · 0.853 | isn't · 1.286 | is · 0.000 | +0.433 [0.125, 0.801] |
+| 85 | might · 4.680 | perhaps … will · 4.285 | will · 2.889 | −0.394 [−0.746, −0.052] |
+
+The values beside each wording are mean SAE activations. Both variants exceeded their control on average for each latent. Whether the latent was active changed on just one topic out of ten for each feature. The size of the response was more sensitive to wording.
+
+Latent 85 separated the simple uncertainty templates better than the original held-out families. GPT-2 still preferred “possible” on all 30 follow-up prompts. Rephrasing can change the absolute token position and the degree of doubt. These exploratory results do not establish a general uncertainty mechanism.
+
+[paraphrases.py](paraphrases.py) applies the original 14 conditions with unchanged latents and strengths. The [840 follow-up rows](results/paraphrases/combined.csv) remain separate from the original 880. The [follow-up summary](results/paraphrases/summary.csv) gives each variant and its paired contrasts. Bootstrap draws preserve all three prompts and every intervention for a topic. The effective sample size is ten topics per feature.
 
 ## Reproduce the experiment
 
@@ -37,7 +54,7 @@ Use x86-64 Linux, Python 3.12 with `venv`, and an internet connection for the fi
 bash reproduce.sh
 ```
 
-The script creates a virtual environment, installs the pinned CPU packages, verifies the [checkpoint hashes](checkpoints.json), reruns feature selection and evaluates the [frozen experiment](frozen.json). It writes measurements, statistics and plots to a new `replication-YYYYMMDD-HHMMSS/` directory. The reference files in [results/](results/) stay unchanged.
+The script creates a virtual environment, installs the pinned CPU packages, verifies the [checkpoint hashes](checkpoints.json), reruns feature selection and evaluates the [frozen experiment](frozen.json) followed by the separate wording study. It writes measurements, statistics and plots to a new `replication-YYYYMMDD-HHMMSS/` directory. The reference files in [results/](results/) stay unchanged.
 
 - Set `SAE_PYTHON` to the absolute path of a configured Python interpreter to skip installation.
 - Set `SAE_MODELS` to reuse a checkpoint directory containing `gpt2/` and `sae/`.
@@ -53,9 +70,31 @@ python3.12 verify_run.py
 python3.12 verify_run.py --latest
 ```
 
-The comparison aligns 880 rows, checks the selected features and reports maximum numerical differences and changes in top predictions. It exits with a nonzero status if any of the five CSVs differ byte for byte. Review the reported differences before interpreting a mismatch.
+The [local CPU replication](results/local-replication.json) selected both original latents and matched the top token on all 1,720 rows. The largest absolute difference in the original intervention effects was 0.000153 logits. Both follow-up CSVs matched exactly. The [report](SAE-Investigation.pdf) keeps the original estimates and reports the follow-up separately on page 4.
 
-Two runs in the reference environment produced identical CSVs. A separate Ubuntu 24.04 CPU run selected the same latents and matched the top prediction on all 880 rows. Its largest difference in intervention effect was 0.000153 logits. The [report](SAE-Investigation.pdf) uses the reference measurements.
+The default comparison checks all seven CSVs. Use `--strict` to require byte-identical CSVs, `--primary-only` for runs made before the follow-up, or `--report path.json` to save a new comparison file. The reference inputs and CSV checksums must always match.
+
+<details>
+<summary>Numerical comparison and tests</summary>
+
+The comparison requires identical identifiers, prompts, candidate ordering, control seeds, top predictions, activity classifications, score signs and interval positions relative to zero. Absolute tolerances allow for small CPU differences seen in the first replication.
+
+| Quantity | Maximum absolute difference |
+| --- | ---: |
+| Activation, strength, perturbation norm, candidate values and gaps | 0.0001 |
+| Token logits, scores and raw score changes | 0.00025 |
+| Derived effects, summary means and interval endpoints | 0.0005 |
+| KL divergence in nats | 0.000005 |
+
+These are reproducibility checks chosen after observing cross-machine differences. They have no role in feature selection or inference. The original no-change hook tolerance stays at `0.0001`.
+
+Run the offline test suite in the project environment with `.venv/bin/python -m pytest -q`. The tokenizer test uses the local checkpoint cache and skips if it is absent. To repeat just the supplementary experiment, use a new output directory.
+
+```bash
+.venv/bin/python paraphrases.py --out replication-wording
+```
+
+</details>
 
 <details>
 <summary>Regenerate the analysis from saved measurements</summary>
@@ -72,6 +111,13 @@ echo "$out"
 </details>
 
 ## Experimental design
+
+### Competing predictions
+
+- **Negation.** A feature sensitive to the denied claim should follow the scope of “not”. A response to familiar wording may weaken when both versions contain “not” in different clauses.
+- **Uncertainty.** A feature sensitive to doubt about the queried event should follow “might” across clauses and generalize to “a chance”. A feature tied to the topic or expected continuation could respond equally to definite statements.
+
+If either feature promotes the target, removing its contribution should lower the target’s relative score, and strengthening it should raise that score compared with random edits.
 
 ### Feature selection
 
