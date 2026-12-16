@@ -1,6 +1,6 @@
 {
   "study": "Exploratory follow-up designed after reviewing the original results.",
-  "parent_sha256": "3dd6980c939f5a7d638c952f60143436abc2af3adf6625df83b2b0cc55109292",
+  "parent_sha256": "2d243ee4267361a50abc34acdf1f2fe39bd995898d80ea8f2db4c2b4b5b1dfa4",
   "protocol": "Use the parent model, hook, selected latents, position rule, strengths, control seeds, tolerances and bootstrap settings. No selection or changes to the original splits.",
   "predictions": [
     "If the latent tracks the intended meaning across wording, both positive variants should activate more than their shared negative control.",

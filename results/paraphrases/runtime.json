@@ -1,11 +1,11 @@
 {
-  "config_sha256": "3dd6980c939f5a7d638c952f60143436abc2af3adf6625df83b2b0cc55109292",
-  "plan_sha256": "69e28ec9ec0501ff6f2f9b33d55a786d9d2960506ae04b6d3080d641978205d1",
+  "config_sha256": "2d243ee4267361a50abc34acdf1f2fe39bd995898d80ea8f2db4c2b4b5b1dfa4",
+  "plan_sha256": "e5fed133fc3eed0014c2f9d14cf5a0d1ef094f3121c42e566eae51d1687c70fc",
   "device": "cpu",
   "threads": 4,
   "batch_size": 1,
   "rows": 840,
-  "forward_loop_s": 85.3086040549997,
-  "total_run_s": 99.44213642499926,
-  "peak_RSS_MiB": 1911.734375
+  "forward_loop_s": 123.62118838299921,
+  "total_run_s": 142.3831377030001,
+  "peak_RSS_MiB": 1914.46484375
 }

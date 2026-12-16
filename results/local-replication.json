@@ -1,72 +1,72 @@
 {
-  "config_sha256": "3dd6980c939f5a7d638c952f60143436abc2af3adf6625df83b2b0cc55109292",
-  "result": "Numerical match within documented limits",
+  "config_sha256": "2d243ee4267361a50abc34acdf1f2fe39bd995898d80ea8f2db4c2b4b5b1dfa4",
+  "result": "Exact CSV match",
   "files": {
     "combined.csv": {
       "rows": 880,
       "max_abs_diff": {
-        "activation": 1.6689300537109375e-05,
-        "strength": 1.71661376953125e-05,
-        "perturbation_norm": 1.71661376953125e-05,
-        "target_logit": 0.0001220703125,
-        "contrast_logit": 9.918212890625e-05,
-        "score": 0.0001068115234375,
-        "delta": 0.000152587890625,
-        "kl_nats": 2.375032185919501e-06,
+        "activation": 0,
+        "strength": 0,
+        "perturbation_norm": 0,
+        "target_logit": 0,
+        "contrast_logit": 0,
+        "score": 0,
+        "delta": 0,
+        "kl_nats": 0,
         "max_no_change_error": 0
       },
-      "byte_identical": false
+      "byte_identical": true
     },
     "candidates.csv": {
       "rows": 250,
       "max_abs_diff": {
-        "gap": 3.337860107421875e-06,
-        "s": 1.71661376953125e-05,
-        "pos_values": 1.9073486328125e-05,
-        "neg_values": 2.09808349609375e-05
+        "gap": 0,
+        "s": 0,
+        "pos_values": 0,
+        "neg_values": 0
       },
-      "byte_identical": false
+      "byte_identical": true
     },
     "paired_summary.csv": {
       "rows": 360,
       "max_abs_diff": {
-        "mean": 5.7983398437502776e-05,
-        "lo": 0.00012207031250000694,
-        "hi": 0.0001190185546874993
+        "mean": 0,
+        "lo": 0,
+        "hi": 0
       },
-      "byte_identical": false
+      "byte_identical": true
     },
     "prompt_effects.csv": {
       "rows": 40,
       "max_abs_diff": {
-        "activation": 1.6689300537109375e-05,
-        "score": 9.918212890625e-05,
-        "ablate": 9.1552734375e-05,
-        "ablate_control": 7.883707682293517e-05,
-        "ablate_net": 6.357828776043517e-05,
-        "ablate_abs": 9.1552734375e-05,
-        "ablate_control_abs": 4.831949869793517e-05,
-        "steer": 0.000152587890625,
-        "steer_control": 0.00011952718098959952,
-        "steer_net": 0.00011444091796873092,
-        "steer_abs": 0.000152587890625,
-        "steer_control_abs": 6.612141927083565e-05,
-        "double": 9.918212890620143e-05,
-        "double_control": 0.00010681152343753816,
-        "double_net": 8.900960286456483e-05,
-        "double_abs": 9.918212890620143e-05,
-        "double_control_abs": 7.62939453125e-05
+        "activation": 0,
+        "score": 0,
+        "ablate": 0,
+        "ablate_control": 0,
+        "ablate_net": 0,
+        "ablate_abs": 0,
+        "ablate_control_abs": 0,
+        "steer": 0,
+        "steer_control": 0,
+        "steer_net": 0,
+        "steer_abs": 0,
+        "steer_control_abs": 0,
+        "double": 0,
+        "double_control": 0,
+        "double_net": 0,
+        "double_abs": 0,
+        "double_control_abs": 0
       },
-      "byte_identical": false
+      "byte_identical": true
     },
     "unrelated.csv": {
       "rows": 16,
       "max_abs_diff": {
-        "kl_mean": 1.0522130806998702e-07,
-        "kl_max": 1.3972832449979725e-07,
-        "mean_abs_delta": 1.2207031250009714e-05
+        "kl_mean": 0,
+        "kl_max": 0,
+        "mean_abs_delta": 0
       },
-      "byte_identical": false
+      "byte_identical": true
     },
     "paraphrases/combined.csv": {
       "rows": 840,
@@ -94,16 +94,16 @@
     }
   },
   "runtime": {
-    "config_sha256": "3dd6980c939f5a7d638c952f60143436abc2af3adf6625df83b2b0cc55109292",
+    "config_sha256": "2d243ee4267361a50abc34acdf1f2fe39bd995898d80ea8f2db4c2b4b5b1dfa4",
     "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
     "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
     "device": "cpu",
     "threads": 4,
     "batch_size": 1,
     "rows": 880,
-    "forward_loop_s": 81.28252951900049,
-    "total_run_s": 95.077117068,
-    "peak_RSS_MiB": 1905.5078125,
+    "forward_loop_s": 137.45596157599994,
+    "total_run_s": 156.9429016719996,
+    "peak_RSS_MiB": 1915.09765625,
     "versions": {
       "torch": "2.6.0+cpu",
       "transformers": "4.51.3",
@@ -114,15 +114,23 @@
       "matplotlib": "3.10.8"
     }
   },
+  "rebuilt_plans": {
+    "frozen": "2d243ee4267361a50abc34acdf1f2fe39bd995898d80ea8f2db4c2b4b5b1dfa4",
+    "paraphrases": "e5fed133fc3eed0014c2f9d14cf5a0d1ef094f3121c42e566eae51d1687c70fc"
+  },
+  "identical_figures": {
+    "negation.png": true,
+    "uncertainty.png": true
+  },
   "paraphrase_runtime": {
-    "config_sha256": "3dd6980c939f5a7d638c952f60143436abc2af3adf6625df83b2b0cc55109292",
-    "plan_sha256": "69e28ec9ec0501ff6f2f9b33d55a786d9d2960506ae04b6d3080d641978205d1",
+    "config_sha256": "2d243ee4267361a50abc34acdf1f2fe39bd995898d80ea8f2db4c2b4b5b1dfa4",
+    "plan_sha256": "e5fed133fc3eed0014c2f9d14cf5a0d1ef094f3121c42e566eae51d1687c70fc",
     "device": "cpu",
     "threads": 4,
     "batch_size": 1,
     "rows": 840,
-    "forward_loop_s": 84.0459182020004,
-    "total_run_s": 96.35874340099963,
-    "peak_RSS_MiB": 1916.41796875
+    "forward_loop_s": 119.2818083380007,
+    "total_run_s": 137.86973856500026,
+    "peak_RSS_MiB": 1914.37890625
   }
 }
